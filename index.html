@@ -1490,7 +1490,7 @@ const DEL_GRAFO=['envia','archivo','guarda','junta'],vez={};
 const permitido=n=>n==='tecla'?S.ex.tecleo:n==='pasa'?S.ex.pasa:DEL_GRAFO.includes(n)?S.ex.sgrafo:S.ex.sonido;
 function suena(n,k,prueba){
   if(!prueba&&(!permitido(n)||document.hidden))return;
-  if(!prueba&&S.vista==='term'&&!['tecla','listo','aviso'].includes(n))return; /* en la terminal solo suenan las teclas y los avisos */
+  if(!prueba&&!window.MT&&S.vista==='term'&&!['tecla','listo','aviso'].includes(n))return; /* en la terminal solo suenan las teclas y los avisos */
   if(navigator.userActivation&&!navigator.userActivation.hasBeenActive)return;
   const ya=performance.now(),g=['click','abre','cierra'].includes(n)?'ui':n,min={tecla:38,pasa:110,envia:420,archivo:260,guarda:260}[n]||70;
   if(!prueba){if(ya-(vez[g]||-1e4)<min)return;vez[g]=ya}
@@ -1733,7 +1733,15 @@ document.addEventListener('pointerover',e=>{
   if(c&&!quietoM&&!e.buttons&&!c.disabled&&!(c.matches('summary')&&c.closest('.ancho .tar')))suena('pasa')});
 document.addEventListener('pointermove',mira,{passive:true});
 
+/* En la app de escritorio no hay sesiones de ejemplo: la terminal es real (carpeta app/) */
+async function enApp(){
+  document.head.insertAdjacentHTML('beforeend','<link rel="stylesheet" href="node_modules/@xterm/xterm/css/xterm.css"><link rel="stylesheet" href="app/app.css">');
+  S.vista='term';aplicar();extras();ver('term');carga({ms:1150});window.MTUI={S,suena,carga};
+  for(const u of ['node_modules/@xterm/xterm/lib/xterm.js','node_modules/@xterm/addon-fit/lib/addon-fit.js','node_modules/@xterm/addon-web-links/lib/addon-web-links.js','app/app.js'])
+    await new Promise((ok,mal)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=mal;document.body.append(s)});
+}
 function inicia(d){
+  if(window.MT)return enApp();
   if(d?.ses?.every(s=>s.ev)){ses.splice(0,ses.length,...d.ses);Object.assign(S,d.S);S.ex={...EX0,...d.S?.ex}} /* un ajuste nuevo que el estado viejo no conoce empieza encendido */
   document.querySelectorAll('.tar').forEach(d=>d.open=!!S.tar[d.id]);
   S.lados.forEach(c=>$('cuerpo').classList.add(c));

@@ -1,0 +1,16 @@
+/* Solo para la app de escritorio */
+#escritorio{padding:0}#ventana{border-radius:0;box-shadow:none}
+#barra{-webkit-app-region:drag}#barra :is(button,.tab){-webkit-app-region:no-drag}
+#pestanas,#t-sal,#t-form,.solo-demo{display:none!important}
+#tabs{display:flex;align-items:center;gap:2px;flex:1;overflow-x:auto;scrollbar-width:none}
+.tab{display:flex;align-items:center;flex:0 1 auto;min-width:74px;max-width:230px;border-radius:9px;color:var(--suave)}
+.tab>button:first-child{flex:1;padding:5px 4px 5px 13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tab>button:last-child{width:22px;height:22px;margin-right:4px;border-radius:6px;display:grid;place-items:center;opacity:0}
+.tab:is(:hover,.on)>button:last-child,.tab>button:last-child:focus-visible{opacity:.75}
+.tab>button:last-child:hover{opacity:1;background:var(--sobre)}
+.tab svg{width:8px;height:8px;stroke:currentColor;stroke-width:1.5;fill:none}
+.tab:hover,.tab.on{color:var(--fuerte)}.tab.on{background:color-mix(in srgb,var(--verde) 20%,var(--panel))}
+#tab-mas{flex:none}
+#term{padding:12px 6px 8px 16px;overflow:hidden;position:relative}
+.xt{height:100%}.xt[hidden]{display:none}
+.xterm .xterm-viewport,.xterm .xterm-scrollable-element{background:transparent!important}

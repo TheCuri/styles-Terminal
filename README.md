@@ -4,9 +4,12 @@ Una terminal de escritorio pensada para trabajar con agentes de IA: varias sesio
 
 ![MiTerminal con varias sesiones abiertas](docs/captura.jpg)
 
-## Estado: primera versión
+## Estado
 
-Esta versión es una **maqueta interactiva**. Se puede usar y recorrer completa en el navegador, pero todavía **no ejecuta comandos reales ni se conecta con ningún agente**: las sesiones, los archivos y las cifras son de ejemplo. Sirve para definir cómo se ve, cómo se mueve y cómo suena la app antes de construirla.
+El proyecto tiene dos partes:
+
+- **App de Windows (0.2):** una terminal real. Abre PowerShell en pestañas y ejecuta cualquier comando, incluido `claude`, con los temas, la letra, los fondos y los sonidos de MiTerminal.
+- **Maqueta interactiva:** la vista de trabajo completa, con paneles, tablero, Git y grafo. Se abre en el navegador con **datos de ejemplo** y todavía no está conectada a la app.
 
 ### Agentes de IA
 
@@ -14,11 +17,11 @@ Por ahora la interfaz solo está adaptada a **Claude Code**. Faltan los demás a
 
 | Agente | Estado |
 |---|---|
-| Claude Code | Interfaz adaptada; falta la conexión real |
-| Codex | Siguiente en la lista, si permite ejecutarse dentro de la terminal |
+| Claude Code | Funciona dentro de la terminal; falta conectar la vista de paneles |
+| Codex | Siguiente en la lista |
 | Otros | Por definir |
 
-## Qué incluye
+## Qué incluye la maqueta
 
 - **Terminal:** es la vista inicial. Al escribir `claude` se abre la vista de trabajo.
 - **Sesiones en paneles:** agrupadas por carpeta, con su estado (trabajando, lista o esperando permiso).
@@ -30,16 +33,41 @@ Por ahora la interfaz solo está adaptada a **Claude Code**. Faltan los demás a
 - **Personalización:** cinco temas (Night, Storm, Light, Modern y Dracula), letra, tamaño, fondo y animaciones.
 - **Sonidos opcionales:** varios estilos de tecleo, interfaz y volumen. Todo se puede apagar.
 
-## Cómo probarla
+## Usar la app en Windows
 
-Descarga el repositorio y abre `index.html` en el navegador. No hay que instalar nada.
+Necesitas [Node.js](https://nodejs.org). Dentro de la carpeta del proyecto:
 
-Para empezar, escribe `claude` y presiona Enter. Con `ayuda` ves los demás comandos.
+```powershell
+npm install
+npm start
+```
+
+Para crear el ejecutable, que queda en `dist/win-unpacked/MiTerminal.exe`:
+
+```powershell
+npm run app
+```
+
+También existe `npm run instalador`, pero la app todavía no está firmada: con el Control inteligente de aplicaciones de Windows 11 activo, ese instalador se bloquea.
+
+| Atajo | Qué hace |
+|---|---|
+| Ctrl + Shift + T | Nueva terminal en la misma carpeta |
+| Ctrl + Shift + W | Cerrar la terminal |
+| Ctrl + Tab | Cambiar de terminal |
+| Ctrl + C | Copiar si hay texto seleccionado; si no, detener el comando |
+| Ctrl + V o clic derecho | Pegar |
+| Ctrl + clic en un enlace | Abrirlo en el navegador |
+
+## Ver la maqueta
+
+Abre `index.html` en el navegador. Escribe `claude` y presiona Enter; con `ayuda` ves los demás comandos.
 
 ## Estructura
 
 ```text
-index.html     La interfaz completa: HTML, CSS y JavaScript
+index.html     La interfaz: HTML, CSS y JavaScript
+app/           La app de escritorio: ventana, terminales reales e icono
 fuentes/       Letra Meslo y su licencia
 sonidos/       Audios opcionales (no se incluyen)
 docs/          Imágenes de este README
@@ -49,7 +77,8 @@ El estilo de tecleo "Grabado" usa audios personales que no se suben. Sin ellos, 
 
 ## Lo que sigue
 
-- [ ] Convertirla en app de escritorio con una terminal real (plan: Electron, xterm.js y node-pty)
+- [x] App de escritorio con una terminal real (Electron, xterm.js y node-pty)
+- [ ] Llevar los paneles de la maqueta a la app
 - [ ] Conectar las sesiones, el uso y el contexto reales de Claude Code
 - [ ] Adaptarla a Codex
 - [ ] Adaptarla a otros agentes de IA
