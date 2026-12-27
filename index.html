@@ -284,6 +284,7 @@ aside{position:relative;overflow:hidden}
 .nodo li span{flex:1;overflow:hidden;text-overflow:ellipsis}
 .nodo li.on{color:var(--fuerte)}.nodo li.dos-a{color:var(--ambar)}
 .nodo li ins,.nodo li del{text-decoration:none;color:var(--verde)}.nodo li del{color:var(--rojo)}
+.fluido :is(#gr-vacio,#gr-sal){animation:c-entra .5s}
 #gr-vacio{position:absolute;z-index:1;margin:0;font-size:12px;color:var(--suave);text-align:center;transition:opacity .3s}
 #gr-sal{position:absolute;z-index:3;top:10px;pointer-events:auto;padding:5px 12px;border-radius:9px;color:var(--suave);background:var(--panel);font-size:12px}
 /* Permiso: el comando se recorta y se puede ver entero */
@@ -638,7 +639,7 @@ dialog fieldset{margin:16px 0}
         </div>
         <details class="tar" id="entorno"><summary><h2>Entorno</h2><span class="res" id="r-ent"></span></summary><div>
           <dl class="datos" id="datos"></dl>
-          <p class="nota" style="margin:16px 0 0;font-size:12px">Maqueta: todos los datos son de ejemplo.</p>
+          <p class="nota solo-maqueta" style="margin:16px 0 0;font-size:12px">Maqueta: todos los datos son de ejemplo.</p>
         </div></details>
       </div></aside>
     </div>
@@ -655,7 +656,7 @@ dialog fieldset{margin:16px 0}
       <div class="exp"><p><b>En prueba</b> <span class="tag">experimental</span></p>
         <div class="ex"><b id="x6">Visualización en grafo</b><button class="inter" role="switch" data-ex="grafo" aria-labelledby="x6"></button><small>Un botón en cada carpeta para ver sus sesiones en pequeño y qué carpetas editan.</small></div>
         <div class="ex"><b id="x11">Carga con tu logo</b><button class="inter" role="switch" data-ex="carga" aria-labelledby="x11"></button><small>Al abrir la app o la terminal, al entrar a Claude y en cada sesión nueva. Clic o Esc la salta.</small><div class="acc2"><button class="chico" data-pr="carga">Ver la carga</button></div></div>
-        <div class="ex"><b id="x7">Sonido al escribir</b><button class="inter" role="switch" data-ex="tecleo" aria-labelledby="x7"></button><small>Solo en la terminal. El estilo se elige en Tema y letra.</small><div class="acc2"><button class="chico" data-so="tecla">Escuchar</button></div></div>
+        <div class="ex"><b id="x7">Sonido al escribir</b><button class="inter" role="switch" data-ex="tecleo" aria-labelledby="x7"></button><small>En la terminal, las sesiones y donde escribas. El estilo se elige en Tema y letra.</small><div class="acc2"><button class="chico" data-so="tecla">Escuchar</button></div></div>
         <div class="ex"><b id="x8">Sonidos de la interfaz</b><button class="inter" role="switch" data-ex="sonido" aria-labelledby="x8"></button><small>Clics y deslizamientos cortos en la vista de Claude.</small><div class="acc2"><button class="chico" data-so="ui">Escuchar</button></div>
         </div>
         <div class="ex"><b id="x9">Sonido al pasar el mouse</b><button class="inter" role="switch" data-ex="pasa" aria-labelledby="x9"></button><small>Un golpe hondo y corto sobre botones y opciones.</small><div class="acc2"><button class="chico" data-so="pasa">Escuchar</button></div></div>
@@ -711,6 +712,8 @@ dialog fieldset{margin:16px 0}
 <script>
 {
 const $=i=>document.getElementById(i);
+/* En la app de escritorio, app/claude.js pone aquí las funciones que usan datos reales */
+const REAL={};
 const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const quieto=matchMedia('(prefers-reduced-motion:reduce)');
 
@@ -834,7 +837,7 @@ const CURVA='cubic-bezier(.2,0,0,1)';
 /* Solo repinta si algo cambió: así no se cortan las animaciones ni se pierde el foco */
 function cambiaHTML(e,h){if(e.pintado===h)return false;e.pintado=h;e.innerHTML=h;return true}
 function lateral(){
-  $('n-ses').textContent=ses.length+' abiertas';
+  $('n-ses').textContent=ses.length+(ses.length===1?' abierta':' abiertas');
   const grupos=Object.entries(CARPETAS).map(([k,c])=>[k,c,ses.filter(s=>s.f===k)]).filter(g=>g[2].length);
   const peor=l=>['espera','ocupada','libre'].find(e=>l.some(s=>s.e===e));
   const filas=()=>new Map([...$('sesiones').querySelectorAll('.ses')].map(b=>[b.dataset.id,b.getBoundingClientRect()]));
@@ -854,15 +857,15 @@ function lateral(){
   if(ra&&rb&&fluido()&&Math.abs(ra.left-rb.left)>1)aho.animate([{transform:`translateX(${ra.left-rb.left}px) scaleX(${ra.width/rb.width})`,transformOrigin:'0 0'},{transform:'none',transformOrigin:'0 0'}],{duration:260,easing:'cubic-bezier(.2,0,0,1)',pseudoElement:'::after'});
   const g=GIT[de(S.act)?.f];$('git-r').textContent=g?'En '+g.en:'Sin Git en esta carpeta';
   cambiaHTML($('tira-izq'),icono('Sesiones','M2 3.5h12M2 8h12M2 12.500h12','data-ir="z-ses"')+grupos.map(([k,c,l])=>`<div class="tc" data-tc="${k}" style="--c:${c.c}"><button class="icono ${peor(l)}" data-carp="${k}" title="${esc(c.n)}: ${l.length} ${l.length===1?'sesión':'sesiones'}" aria-label="${esc(c.n)}, ${l.length} ${l.length===1?'sesión':'sesiones'}"><svg viewBox="0 0 16 16"><path d="M1.500 4V13h13V5.500H8L6.500 3.500h-5z"/></svg><i class="est"></i></button><div><div>${l.map(s=>`<button class="led ${s.e}" data-id="${s.id}" aria-current="${s.id===S.act}" title="${esc(s.n)}: ${ESTADO[s.e]}" aria-label="${esc(s.n)}: ${ESTADO[s.e]}"><i class="est"></i></button>`).join('')}${S.ex.grafo?icono(S.graf===k?'Salir del grafo':'Visualización en grafo',GRI,`data-graf="${S.graf===k?'':k}" aria-pressed="${S.graf===k}"`):''}</div></div></div>`).join('')+'<hr>'+icono('Árbol de Git','M4.500 2a1.500 1.500 0 100 3 1.500 1.500 0 000-3zM4.500 11a1.500 1.500 0 100 3 1.500 1.500 0 000-3zM11.500 4a1.500 1.500 0 100 3 1.500 1.500 0 000-3zM4.500 5v6M11.500 7c0 3-7 1-7 4','data-git')+icono('Skills','M8 1.800l1.700 4.500 4.500 1.700-4.500 1.700L8 14.200 6.300 9.700 1.800 8l4.500-1.700z','data-ir="d-skills"')+icono('Nueva sesión','M8 3v10M3 8h10','data-nueva'));tiraCarpetas();
-  const a=de(S.act);
-  $('pie').innerHTML=a?`<span><b>${a.m}</b></span><span>Contexto<span class="ctx"><i style="width:${ctx(a)}%"></i></span><b>${ctx(a)} %</b></span><span class="extra">Costo <b>$${a.usd.toFixed(2)}</b></span><span class="extra">Rama <b>${esc(a.rama)}</b></span><span class="der extra">${esc(CARPETAS[a.f].ruta)}</span>`:'';
+  REAL.lateral?.();const a=de(S.act);
+  $('pie').innerHTML=a?`<span><b>${esc(a.m)}</b></span><span>Contexto<span class="ctx"><i style="width:${ctx(a)}%"></i></span><b>${ctx(a)} %</b></span><span class="extra">Costo <b>$${a.usd.toFixed(2)}</b></span><span class="extra">Rama <b>${esc(a.rama)}</b></span><span class="der extra">${esc(CARPETAS[a.f].ruta)}</span>`:'';
 }
 /* En la tira se abre una carpeta a la vez: las luces nunca se amontonan */
 let carpTira='';
 const AMP=['M9.500 2.500h4v4M13.500 2.500l-5 5M6.500 13.500h-4v-4M2.500 13.500l5-5','M13 7H9V3M9 7l5-5M3 9h4v4M7 9l-5 5'];
 const GRI='M1.500 2.500h5v4h-5zM1.500 9.500h5v4h-5zM11 6h3.500v4H11zM6.500 4.500c3 0 1.500 3.500 4.500 3.500M6.500 11.500c3 0 1.500-3.500 4.500-3.500';
 function tiraCarpetas(){document.querySelectorAll('.tc').forEach(d=>{const v=d.dataset.tc===carpTira;d.classList.toggle('abierta',v);d.firstElementChild.setAttribute('aria-expanded',v)})}
-function paneles(){
+function paneles(){if(REAL.paneles)return REAL.paneles();
   const mueve=fluido()&&S.vista!=='term',caja=$('paneles').getBoundingClientRect(),previos=new Map();
   if(mueve)document.querySelectorAll('.pane').forEach(p=>{const q=p.getBoundingClientRect();if(q.width)previos.set(p.dataset.id,{q,p,y:p.querySelector('.salida').scrollTop})});
   const foco=document.activeElement?.closest?.('.pane')&&document.activeElement.id,vis=new Set([...document.querySelectorAll('.pane')].map(p=>p.dataset.id));
@@ -883,11 +886,12 @@ function paneles(){
   if(G)late();
 }
 /* Las que siguen se deslizan a su nuevo lugar; la que se cierra se encoge y se apaga */
-function acomoda(previos,caja){
+function acomoda(previos,caja,dur=340){
   previos.forEach(({q,p,y},id)=>{
     const n=document.querySelector(`.pane[data-id="${id}"]`);
-    if(n){const d=n.getBoundingClientRect();if(!d.width||Math.abs(d.left-q.left)+Math.abs(d.top-q.top)+Math.abs(d.width-q.width)+Math.abs(d.height-q.height)<2)return;
-      const o=n.querySelector('.salida'),a=n.animate([{transform:`translate(${q.left-d.left}px,${q.top-d.top}px)`,width:q.width+'px',height:q.height+'px'},{transform:'none',width:d.width+'px',height:d.height+'px'}],{duration:340,easing:CURVA});
+    if(n){n.getAnimations().forEach(a=>a.cancel()); /* si no, se mide a medio camino y al final salta */
+      const d=n.getBoundingClientRect();if(!d.width||Math.abs(d.left-q.left)+Math.abs(d.top-q.top)+Math.abs(d.width-q.width)+Math.abs(d.height-q.height)<2)return;
+      const o=n.querySelector('.salida'),a=n.animate([{transform:`translate(${q.left-d.left}px,${q.top-d.top}px)`,width:q.width+'px',height:q.height+'px'},{transform:'none',width:d.width+'px',height:d.height+'px'}],{duration:dur,easing:CURVA});
       a.onfinish=()=>o.scrollTo({top:o.scrollHeight,behavior:'instant'});return}
     const g=document.createElement('div');g.className='ida';g.inert=true;g.setAttribute('aria-hidden','true');
     g.style.cssText=`left:${q.left-caja.left}px;top:${q.top-caja.top}px;width:${q.width}px;height:${q.height}px`;
@@ -895,8 +899,8 @@ function acomoda(previos,caja){
     g.animate([{opacity:1,transform:'none'},{opacity:0,transform:'scale(.9)'}],{duration:260,easing:'cubic-bezier(.4,0,1,1)',fill:'forwards'}).onfinish=()=>g.remove();
   });
 }
-function marcar(){document.querySelectorAll('.pane').forEach(p=>{const s=de(p.dataset.id);p.className=`pane ${s.e} m-${s.modo||'normal'}${s.id===S.act?' activo':''}${S.graf?' mini':''}${S.graf&&ACT[s.id]?' edita':''}${S.graf&&S.gde===s.id?' grande':''}`;{const q=p.querySelector('[data-gde]'),v=S.gde===s.id;if(q){q.title=v?'Reducir':'Ampliar';q.setAttribute('aria-label',q.title);q.setAttribute('aria-expanded',v);q.querySelector('path').setAttribute('d',AMP[+v])}}p.querySelector('.modo b').textContent=MODOS[s.modo||'normal'];p.querySelector('.cab .est').title=ESTADO[s.e]});lateral();contexto();entorno();gira();arbol();foco();coloca()}
-function foco(){document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('foco',!!document.activeElement?.matches?.('.linea input')&&p.contains(document.activeElement)))}
+function marcar(){document.querySelectorAll('.pane').forEach(p=>{const s=de(p.dataset.id);p.className=`pane ${s.e} m-${s.modo||'normal'}${s.id===S.act?' activo':''}${S.graf?' mini':''}${S.graf&&ACT[s.id]?' edita':''}${S.graf&&S.gde===s.id?' grande':''}`;{const q=p.querySelector('[data-gde]'),v=S.gde===s.id;if(q){q.title=v?'Reducir':'Ampliar';q.setAttribute('aria-label',q.title);q.setAttribute('aria-expanded',v);q.querySelector('path').setAttribute('d',AMP[+v])}}{const m=p.querySelector('.modo b');if(m)m.textContent=s.modoN||MODOS[s.modo||'normal']}p.querySelector('.cab .est').title=ESTADO[s.e]});lateral();contexto();entorno();gira();arbol();foco();coloca()}
+function foco(){document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('foco',!!document.activeElement?.matches?.('.linea input,.linea textarea,.xh textarea')&&p.contains(document.activeElement)))}
 function abrir(id){
   delete S.cerradas[de(id).f];
   if(id!==S.act)S.ev=null;
@@ -905,7 +909,7 @@ function abrir(id){
   else{S.act=id;marcar()}
 }
 function agrega(id,h,fuerza=true){const s=de(id);s.h+=h;const o=document.querySelector(`.pane[data-id="${id}"] .salida`);if(o){const k=o.children.length,pega=fuerza||o.scrollHeight-o.scrollTop-o.clientHeight<90;o.insertAdjacentHTML('beforeend',h);[...o.children].slice(k).forEach(x=>x.classList.add('nuevo'));if(pega)o.scrollTop=o.scrollHeight}}
-function estado(id,e){const s=de(id);if(e==='ocupada'){s.i=Date.now();s.fr=Math.random()*FRASES.length|0}const antes=s.e;s.e=e;if(antes==='ocupada'&&e!=='ocupada')suena(e==='espera'?'aviso':'listo');marcar();agentes();if(antes==='ocupada'&&e!=='ocupada'&&(S.act!==id||S.vista==='term')&&!(S.graf===s.f&&S.vista!=='term'))avisa(id)}
+function estado(id,e){const s=de(id);if(e==='ocupada'){s.i=Date.now();s.fr=Math.random()*FRASES.length|0}const antes=s.e;s.e=e;if(antes==='ocupada'&&e!=='ocupada')suena(e==='espera'?'aviso':'listo');marcar();agentes();if(antes==='ocupada'&&e!=='ocupada'&&(S.act!==id||S.vista==='term'||REAL.lejos?.())&&!(S.graf===s.f&&S.vista!=='term'&&!REAL.lejos?.()))avisa(id)}
 
 function manda(id,t){
   agrega(id,tu(t));
@@ -929,24 +933,24 @@ function manda(id,t){
   setTimeout(()=>{if(vivo()){agrega(id,dice('Esto es la maqueta, así que no hago el trabajo de verdad. En la app, aquí responde Claude Code.'));estado(id,'libre')}},4200);
 }
 function suma(s,txt,v,c){s.ev.push(c?[hora(),txt,v,c]:[hora(),txt,v]);S.ev=null;contexto();lateral()}
-function interrumpe(id){const s=de(id);if(s.e!=='ocupada')return;s.turno=(s.turno||0)+1;delete s.corta;delete s.final;agrega(id,nota('Interrumpido. ¿Qué hago distinto?'));estado(id,'libre')}
+function interrumpe(id){if(REAL.interrumpe)return REAL.interrumpe(id);const s=de(id);if(s.e!=='ocupada')return;s.turno=(s.turno||0)+1;delete s.corta;delete s.final;agrega(id,nota('Interrumpido. ¿Qué hago distinto?'));estado(id,'libre')}
 
 /* Indicador de trabajo, como en Claude Code */
 let paso=0;
 function gira(){
-  document.querySelectorAll('.pane').forEach(p=>{const s=de(p.dataset.id),q=p.querySelector('.pensando');q.hidden=s.e!=='ocupada';if(q.hidden)return;
+  document.querySelectorAll('.pane').forEach(p=>{const s=de(p.dataset.id),q=p.querySelector('.pensando');if(!q)return;q.hidden=s.e!=='ocupada';if(q.hidden)return;
     s.i??=Date.now()-(20+s.n.length)*1000;s.fr??=s.n.length%FRASES.length;
     const seg=(Date.now()-s.i)/1000|0,f=FRASES[(s.fr+(seg/12|0))%FRASES.length];
     q.children[0].textContent=quieto.matches?'✻':GIRO[paso%GIRO.length];
     q.children[1].textContent=f+'…';
-    q.children[2].textContent=` (${seg<60?seg+'s':(seg/60|0)+'m '+seg%60+'s'}, ↓ ${(seg*.045+.1).toFixed(1)}k tokens, esc interrumpe)`});
+    q.children[2].textContent=` (${seg<60?seg+'s':(seg/60|0)+'m '+seg%60+'s'}${window.MT?'':`, ↓ ${(seg*.045+.1).toFixed(1)}k tokens`}, esc interrumpe)`});
 }
 
-function pedir(){
+function pedir(){if(REAL.pedir)return REAL.pedir();
   $('d-carpeta').innerHTML=Object.entries(CARPETAS).map(([k,c])=>`<option value="${k}">${esc(c.ruta)}</option>`).join('');
   $('d-carpeta').value=de(S.act)?.f||'erp'; $('d-nombre').value=''; $('dividir').showModal(); $('d-nombre').focus();
 }
-function crear(){
+function crear(){if(REAL.crear)return REAL.crear();
   const n=$('d-nombre').value.trim()||'Sesión sin nombre', f=$('d-carpeta').value, copia=$('m-copia').checked, id='n'+Date.now();
   const rama=copia?n.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''):(ses.find(s=>s.f===f)?.rama||'main');
   ses.push({id,f,n,e:'libre',rama,m:'Opus 5.6',ev:[[hora(),'Inicio: instrucciones y memoria',3]],usd:0,h:nota(copia?`Sesión lista en una copia aislada, rama ${rama}.`:'Sesión lista en la misma carpeta que las demás.')});
@@ -1009,7 +1013,7 @@ function ver(v){
   const cambia=S.vista!==v;S.vista=v;$('ventana').classList.toggle('modo-term',v==='term');aj(false);exs(false);
   if(cambia){if(v!=='term')suena('abre');const e=$(v==='term'?'term':'cuerpo');e.classList.add('llega');setTimeout(()=>e.classList.remove('llega'),420)}
   lateral();document.querySelectorAll('.salida').forEach(o=>o.scrollTo({top:o.scrollHeight,behavior:'instant'}));
-  if(v==='term'){if(cambia)carga({ms:620});pinta();$('t-in').focus()}else{coloca();mueve()}
+  if(v==='term'){if(cambia)carga({ms:620});if(REAL.alTerm)return REAL.alTerm();pinta();$('t-in').focus()}else{coloca();mueve();REAL.alClaude?.()}
 }
 
 /* ---- Carga con el logo ----
@@ -1048,7 +1052,7 @@ function aviso(o){
   $('avisos').append(d);while($('avisos').children.length>3)$('avisos').firstChild.remove();
   if(!o.choca)setTimeout(()=>{if(!d.matches(':hover,:focus-within'))d.remove()},9000);
 }
-function avisa(id){if(!S.ex.avisos)return;const s=de(id),p=s.e==='espera';aviso({led:p?'espera':'ok',t:s.n,x:p?'Espera tu permiso para continuar.':'Terminó y está lista para tu siguiente mensaje.',b:[['Ir a la sesión',()=>{S.claude=true;abrir(id);ver('claude');$('in-'+id)?.focus()}]]})}
+function avisa(id){if(!S.ex.avisos)return;const s=de(id),p=s.e==='espera';REAL.avisa?.(s,p);aviso({led:p?'espera':'ok',t:s.n,x:p?'Espera tu permiso para continuar.':'Terminó y está lista para tu siguiente mensaje.',b:[['Ir a la sesión',()=>{S.claude=true;abrir(id);ver('claude');$('in-'+id)?.focus()}]]})}
 function choque(a,b,arch){
   if(!S.ex.choque||!a||!b)return;suena('aviso');
   aviso({led:'espera',choca:true,t:'Dos agentes, un archivo',x:`"${b.n}" quiere editar ${arch}, y "${a.n}" todavía lo está cambiando.`,b:[
@@ -1109,7 +1113,7 @@ function extras(){
   $('extras').querySelectorAll('[data-fo]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.fo===x.fondo));
   $('f-op').value=x.op;$('f-v').textContent=x.op;$('f-op').disabled=!u;$('s-vol').value=x.vol;$('s-v').textContent=x.vol;if(!x.grafo&&S.graf)grafo('');lateral();guardar();
 }
-function verCambios(){
+function verCambios(){if(REAL.verCambios)return REAL.verCambios();
   if(!S.ex.cambios)return 'Activa "Cambios por mensaje" en Extras.';
   const f=S.vista==='term'?carpetaDe(T.ruta):null,s=f?ses.find(s=>s.f===f&&CAMB[s.id]):CAMB[S.act]?de(S.act):null;
   if(!s)return 'Aquí no hay cambios de Claude todavía. Prueba en ERP o MiTerminal.';
@@ -1138,33 +1142,34 @@ function dibuja(){
 }
 
 /* ---- Árbol de Git ---- */
-const CARRIL=['var(--azul)','var(--claude)','var(--ambar)'];
+const CARRIL=['var(--azul)','var(--claude)','var(--ambar)','var(--verde)','var(--violeta)','var(--cian)'],cl=i=>CARRIL[i%CARRIL.length];
 let gSel=0,gRep='';
 function arbol(){
   const f=de(S.act)?.f,g=GIT[f];
-  if(gRep!==f){gRep=f;gSel=0;$('g-rama').innerHTML=g?'<option value="">Todas las ramas</option>'+g.c.flatMap(c=>c.r||[]).map(x=>`<option>${x}</option>`).join(''):'';$('g-rama').hidden=!g}
+  if(gRep!==f){gRep=f;gSel=0;$('g-rama').innerHTML=g?'<option value="">Todas las ramas</option>'+g.c.flatMap(c=>c.r||[]).map(x=>`<option>${esc(x)}</option>`).join(''):'';$('g-rama').hidden=!g}
   if($('git').inert)return;
-  if(!g){$('g-lista').innerHTML='<p class="nota" style="padding:0 14px">Esta carpeta no tiene un repositorio de Git.</p>';$('g-det').innerHTML='';return}
-  const H=32,x=l=>18+l*16,y=i=>i*H+H/2,rama=$('g-rama').value,vis=new Set();
+  if(!g?.c.length){$('g-lista').innerHTML=`<p class="nota" style="padding:0 14px">${g?'Este repositorio todavía no tiene commits.':'Esta carpeta no tiene un repositorio de Git.'}</p>`;$('g-det').innerHTML='';return}
+  const mx=Math.max(2,...g.c.map(c=>c.l)),pl=Math.min(16,96/mx),ancho=26+mx*pl;gSel=Math.min(gSel,g.c.length-1);
+  const H=32,x=l=>18+l*pl,y=i=>i*H+H/2,rama=$('g-rama').value,vis=new Set();
   if(rama){const p=[g.c.findIndex(c=>c.r?.includes(rama))];while(p.length){const i=p.pop();if(!vis.has(i)){vis.add(i);p.push(...g.c[i].p)}}}
   const fuera=i=>rama&&!vis.has(i);
   const l=g.c.flatMap((c,i)=>c.p.map((j,k)=>{const a=x(c.l),b=x(g.c[j].l),y1=y(i),y2=y(j),t=k?g.c[j].l:c.l;
     const d=a===b?`M${a} ${y1}V${y2}`:k?`M${a} ${y1}C${a} ${y1+H*.7} ${b} ${y1+H*.3} ${b} ${y1+H}V${y2}`:`M${a} ${y1}V${y2-H}C${a} ${y2-H*.3} ${b} ${y2-H*.7} ${b} ${y2}`;
-    return `<path d="${d}" stroke="${CARRIL[t]}" opacity="${fuera(i)||fuera(j)?.25:1}"/>`})).join('');
-  const n=g.c.map((c,i)=>`<circle cx="${x(c.l)}" cy="${y(i)}" r="${c.p.length>1?4:4.500}" fill="${c.p.length>1?'var(--panel)':CARRIL[c.l]}" stroke="${CARRIL[c.l]}" opacity="${fuera(i)?.35:1}"/>${c.r?.includes(g.en)?`<circle cx="${x(c.l)}" cy="${y(i)}" r="8" stroke="${CARRIL[c.l]}" stroke-width="1.500"/>`:''}`).join('');
+    return `<path d="${d}" stroke="${cl(t)}" opacity="${fuera(i)||fuera(j)?.25:1}"/>`})).join('');
+  const n=g.c.map((c,i)=>`<circle cx="${x(c.l)}" cy="${y(i)}" r="${c.p.length>1?4:4.500}" fill="${c.p.length>1?'var(--panel)':cl(c.l)}" stroke="${cl(c.l)}" opacity="${fuera(i)?.35:1}"/>${c.r?.includes(g.en)?`<circle cx="${x(c.l)}" cy="${y(i)}" r="8" stroke="${cl(c.l)}" stroke-width="1.500"/>`:''}`).join('');
   const top=$('g-lista').scrollTop;
-  $('g-lista').innerHTML=`<svg width="64" height="${g.c.length*H}" aria-hidden="true">${l}${n}</svg>`+g.c.map((c,i)=>`<button data-i="${i}" aria-pressed="${i===gSel}" class="${fuera(i)?'fuera':''}"><span>${esc(c.m)}</span>${(c.r||[]).map(z=>`<span class="ref" style="--r:${CARRIL[c.l]}">${z}</span>`).join('')}</button>`).join('');
+  $('g-lista').innerHTML=`<svg width="${ancho+12}" height="${g.c.length*H}" aria-hidden="true">${l}${n}</svg>`+g.c.map((c,i)=>`<button data-i="${i}" aria-pressed="${i===gSel}" class="${fuera(i)?'fuera':''}" style="padding-left:${ancho}px"><span>${esc(c.m)}</span>${(c.r||[]).map(z=>`<span class="ref" style="--r:${cl(c.l)}">${esc(z)}</span>`).join('')}</button>`).join('');
   $('g-lista').scrollTop=top;
   const c=g.c[gSel];
   const hace=(k,n,x,d)=>`<button data-g="${k}"><svg viewBox="0 0 16 16"><path d="${d}"/></svg><span><u>${n}</u><small>${x}</small></span></button>`;
   $('g-det').innerHTML=`<div class="ficha"><h3>${esc(c.m)}</h3><p>${esc(c.x)}</p>
-    <dl><dt>Autor</dt><dd>hakm03${c.ia?'<small>con Claude Opus 5.6</small>':''}</dd><dt>Fecha</dt><dd>${c.q}</dd><dt>Cambios</dt><dd>${c.d[0]} ${c.d[0]===1?'archivo':'archivos'} <span class="mas">+${c.d[1]}</span> <span class="menos">−${c.d[2]}</span></dd><dt>Commit</dt><dd>${c.h}${c.p.length>1?'<small>Une dos ramas</small>':''}</dd></dl></div>
-    <h4>Funciones</h4><div class="acciones">${hace('explica','Explicar con Claude','Te cuenta qué cambió y por qué','M2 3h12v8H7l-3 2.500V11H2z')}${hace('revisa','Revisar con Claude','Busca errores en este commit','M7 2.500a4.500 4.500 0 100 9 4.500 4.500 0 000-9zM10.300 10.300l3.200 3.200')}${hace('copia','Copiar identificador','Guarda '+c.h+' en el portapapeles','M5.500 5.500h8v8h-8zM10.500 5.500v-3h-8v8h3')}${hace('hub','Abrir en GitHub','Lo muestra en tu navegador','M9 2.500h4.500V7M13.500 2.500L7.500 8.500M6.500 3.500h-4v10h10v-4')}</div><p id="g-av" role="status"></p>`;
+    <dl><dt>Autor</dt><dd>${esc(c.au||'hakm03')}${c.ia?`<small>con ${esc(c.au?c.ia:'Claude Opus 5.6')}</small>`:''}</dd><dt>Fecha</dt><dd>${c.q}</dd><dt>Cambios</dt><dd>${c.d[0]} ${c.d[0]===1?'archivo':'archivos'} <span class="mas">+${c.d[1]}</span> <span class="menos">−${c.d[2]}</span></dd><dt>Commit</dt><dd>${c.h}${c.p.length>1?'<small>Une dos ramas</small>':''}</dd></dl></div>
+    <h4>Funciones</h4><div class="acciones">${hace('explica','Explicar con Claude','Te cuenta qué cambió y por qué','M2 3h12v8H7l-3 2.500V11H2z')}${hace('revisa','Revisar con Claude','Busca errores en este commit','M7 2.500a4.500 4.500 0 100 9 4.500 4.500 0 000-9zM10.300 10.300l3.200 3.200')}${hace('copia','Copiar identificador','Guarda '+c.h+' en el portapapeles','M5.500 5.500h8v8h-8zM10.500 5.500v-3h-8v8h3')}${g.web===''?'':hace('hub',g.web?.includes('gitlab')?'Abrir en GitLab':'Abrir en GitHub',g.web&&!c.sub?'Todavía no lo has subido':'Lo muestra en tu navegador','M9 2.500h4.500V7M13.500 2.500L7.500 8.500M6.500 3.500h-4v10h10v-4')}</div><p id="g-av" role="status"></p>`;
 }
 function git(v){if(v===$('git').inert)suena(v?'abre':'cierra');$('git').inert=!v;$('b-git').setAttribute('aria-expanded',v);if(v){arbol();$('g-lista').querySelector('[aria-pressed=true]')?.focus({preventScroll:true})}}
 
 
-function uso(){
+function uso(){if(REAL.uso)return REAL.uso();
   $('r-uso').textContent=USO.map(u=>u[1]+' %').join(' y ');
   $('medidores').innerHTML=USO.map(([n,v,r,c])=>`<div class="medidor" style="--c:${v>=85?'var(--rojo)':c}"><p><span>${n}</span><b>${v} %</b></p><div class="riel" role="progressbar" aria-label="${n}" aria-valuenow="${v}" aria-valuemin="0" aria-valuemax="100"><i style="width:${v}%"></i></div><small>${r}</small></div>`).join('');
 }
@@ -1205,11 +1210,11 @@ function agentes(){
   $('agentes').innerHTML=!l.length?'<p class="nota" style="margin:0">Ningún agente trabajando. Aparecen aquí cuando Claude delega una tarea.</p>':l.map(s=>{
     const m=AG.filter(a=>a.s===s.id),v=m.filter(a=>!a.fin).length,esp=s.e==='espera';
     return `<details class="ag ${s.e}" data-s="${s.id}"${abre[s.id]?' open':''}><summary><i class="est"></i><b>${esc(s.n)}</b><em>${esp?'en pausa':`${v} de ${m.length} activos`}</em><small>${esc(CARPETAS[s.f].n)}, ${ESTADO[s.e].toLowerCase()}</small></summary><ul class="subs">${m.map(a=>
-      `<li class="${a.fin?'':s.e}"><i class="est"></i><b>${a.n}</b><em>${a.m}</em><small data-a="${AG.indexOf(a)}">${a.fin||(esp?'En pausa: espera tu permiso':esc(a.p[a.t%a.p.length]))}</small></li>`).join('')}</ul></details>`}).join('');
+      `<li class="${a.fin?'':s.e}"><i class="est"></i><b>${esc(a.n)}</b><em>${esc(a.m)}</em><small data-a="${AG.indexOf(a)}">${a.fin||(esp?'En pausa: espera tu permiso':esc(a.p[a.t%a.p.length]))}</small></li>`).join('')}</ul></details>`}).join('');
   $('n-bg').textContent=FONDO.length+' en marcha';
   $('fondo').innerHTML=FONDO.map((f,i)=>`<details class="ag ocupada" data-b="${i}"${abreBg[i]?' open':''}><summary><i class="est"></i><b title="${esc(f.c)}">${esc(f.c)}</b><em data-h="${i}">${hace(f.i)}</em><small>${esc(de(f.s)?.n||'')}</small></summary><pre>${esc(f.o)}</pre></details>`).join('');
 }
-function entorno(){
+function entorno(){if(REAL.entorno)return REAL.entorno();
   const s=de(S.act);if(!s)return;const e=ENTORNO[s.f],c=CARPETAS[s.f];$('r-ent').textContent=s.rama;
   $('datos').innerHTML=[['Equipo','Local'],['Modelo',s.m],['Carpeta',esc(c.ruta)],['Rama',esc(s.rama)],['Cambios',e.mas?`<span class="mas">+${e.mas}</span> <span class="menos">−${e.menos}</span>`:'Sin git'],['Instrucciones',e.ins],['Memoria',e.mem],['Conectores',e.con],['Artefactos',e.res],
     ['Remote Control',`<button class="inter" role="switch" id="rc" aria-checked="${!!s.rc}" aria-label="Remote Control en esta sesión"></button>`]].map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');
@@ -1218,10 +1223,10 @@ function skills(q=''){
   q=q.toLowerCase().trim().replace(/^\//,'');
   const l=SKILLS.filter(s=>s.n.includes(q)||s.usos.some(u=>u.join(' ').toLowerCase().includes(q)));
   $('n-sk').textContent=SKILLS.length;
-  $('skills').innerHTML=l.length?l.map(s=>`<details class="ag sk"${q&&l.length===1?' open':''}><summary><b title="${s.n}">${s.n}</b><em>${s.de}</em></summary><div>${s.usos.map(([a,d])=>{const c=(s.base||'/'+s.n)+(a?' '+a:'');
+  $('skills').innerHTML=l.length?l.map(s=>`<details class="ag sk"${q&&l.length===1?' open':''}><summary><b title="${esc(s.n)}">${esc(s.n)}</b><em>${esc(s.de)}</em></summary><div>${s.usos.map(([a,d])=>{const c=(s.base||'/'+s.n)+(a?' '+a:'');
     return `<button data-cmd="${esc(c)}" title="${esc(c)}"><code>${a?esc(a):esc(s.base||'/'+s.n)}</code><small>${esc(d)}</small></button>`}).join('')}</div></details>`).join(''):'<p class="nota">Ninguna skill coincide.</p>';
 }
-function poner(c){
+function poner(c){if(REAL.poner)return REAL.poner(c);
   const i=$('in-'+S.act);if(!i)return;
   i.value=c+' ';$('sk-aviso').textContent='Listo en "'+de(S.act).n+'". Revisa y presiona Enter.';
   git(false);if(innerWidth<=820)lado('sin-izq',true);
@@ -1243,7 +1248,7 @@ function ir(id){const e=$(id),c=e.closest('#izq')?'sin-izq':'sin-der';lado(c,fal
 function botones(){$('b-izq').setAttribute('aria-pressed',!$('cuerpo').classList.contains('sin-izq'));$('b-der').setAttribute('aria-pressed',!$('cuerpo').classList.contains('sin-der'))}
 
 /* Eventos */
-$('sesiones').onclick=e=>{const b=e.target.closest('.ses');if(b){abrir(b.dataset.id);if(innerWidth<=820){$('cuerpo').classList.add('sin-izq');botones()}if($('git').inert)$('in-'+b.dataset.id)?.focus()}};
+$('sesiones').onclick=e=>{const b=e.target.closest('.ses');if(b){abrir(b.dataset.id);if(innerWidth<=820){$('cuerpo').classList.add('sin-izq');botones()}if($('git').inert)REAL.enfoca?REAL.enfoca(b.dataset.id):$('in-'+b.dataset.id)?.focus()}};
 $('sesiones').addEventListener('toggle',e=>{const k=e.target.dataset.c;if(!k||!e.target.isConnected)return;if(e.target.open)delete S.cerradas[k];else S.cerradas[k]=1;guardar()},true);
 $('pestanas').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.term!==undefined)return ver('term');{const s=ses.filter(s=>s.f===b.dataset.f);abrir((s.find(x=>S.ab.includes(x.id))||s[0]).id);ver('claude')}};
 $('paneles').onclick=e=>{
@@ -1255,11 +1260,11 @@ $('paneles').onclick=e=>{
   if(e.target.closest('[data-gde]'))return amplia(id);
   const r=e.target.closest('[data-r]');if(r)return responde(id,r.dataset.r);
   if(S.act!==id){S.act=id;S.ev=null;marcar()}
-  if(!String(getSelection())&&!e.target.closest('button'))p.querySelector('input').focus({preventScroll:true});
+  if(!String(getSelection())&&!e.target.closest('button'))REAL.enfoca?REAL.enfoca(id):p.querySelector('input').focus({preventScroll:true});
 };
 $('paneles').addEventListener('focusin',e=>{const p=e.target.closest('.pane');if(p&&S.act!==p.dataset.id){S.act=p.dataset.id;S.ev=null;marcar()}});
 $('paneles').addEventListener('submit',e=>{e.preventDefault();const i=e.target.querySelector('input'),t=i.value;if(t.trim()){i.value='';manda(e.target.closest('.pane').dataset.id,t)}});
-function cambiaModo(id){const s=de(id),k=Object.keys(MODOS);s.modo=k[(k.indexOf(s.modo||'normal')+1)%k.length];marcar()}
+function cambiaModo(id){if(REAL.cambiaModo)return REAL.cambiaModo(id);const s=de(id),k=Object.keys(MODOS);s.modo=k[(k.indexOf(s.modo||'normal')+1)%k.length];marcar()}
 $('paneles').addEventListener('keydown',e=>{const id=e.target.closest('.pane')?.dataset.id;if(!id)return;if(e.key==='Escape'&&$('git').inert)interrumpe(id);if(e.key==='Tab'&&e.shiftKey&&e.target.matches('.linea input')){e.preventDefault();cambiaModo(id)}});
 $('paneles').addEventListener('input',e=>{const p=e.target.closest('.pane');p.classList.add('teclea');clearTimeout(p.tt);p.tt=setTimeout(()=>p.classList.remove('teclea'),700)});
 /* terminal */
@@ -1284,8 +1289,9 @@ $('g-rama').onchange=arbol;
 $('g-lista').onclick=e=>{const b=e.target.closest('button');if(b){gSel=+b.dataset.i;arbol();$('g-lista').querySelector(`[data-i="${gSel}"]`).focus({preventScroll:true})}};
 $('g-det').onclick=e=>{const k=e.target.closest('[data-g]')?.dataset.g,c=GIT[gRep]?.c[gSel];if(!k)return;
   if(k==='explica')return poner('explícame el commit '+c.h);if(k==='revisa')return poner('revisa el commit '+c.h+' y dime si ves errores');
+  if(k==='hub'&&GIT[gRep].web){if(!c.sub)return $('g-av').textContent='Este commit solo está en tu equipo. Súbelo con git push y podrás abrirlo.';return MT.enlace(GIT[gRep].web+(GIT[gRep].web.includes('gitlab')?'/-':'')+'/commit/'+c.H)}
   if(k==='hub')return $('g-av').textContent='En la app, esto abre el commit en tu navegador.';
-  navigator.clipboard?.writeText(c.h).then(()=>$('g-av').textContent='Copiado: '+c.h,()=>$('g-av').textContent='No se pudo copiar. El identificador es '+c.h)};
+  (REAL.copia?.(c.h)||navigator.clipboard?.writeText(c.h)).then(()=>$('g-av').textContent='Copiado: '+c.h,()=>$('g-av').textContent='No se pudo copiar. El identificador es '+c.h)};
 document.addEventListener('pointerdown',e=>{if(!$('git').inert&&!e.target.closest('#git,#izq,#barra,#ajustes,#extras'))git(false)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('git').inert){git(false);($('b-git').offsetParent&&!$('cuerpo').classList.contains('sin-izq')?$('b-git'):$('tira-izq').querySelector('[data-git]'))?.focus()}});
 /* hover de la gráfica */
@@ -1317,7 +1323,7 @@ $('cuerpo').addEventListener('click',e=>{
   else if(b.dataset.git!==undefined)git($('git').inert);
   else if(b.classList.contains('led'))abrir(b.dataset.id);
 });
-document.addEventListener('keydown',e=>{if(e.ctrlKey&&!e.shiftKey&&e.key.toLowerCase()==='b'&&!document.querySelector('dialog[open]')&&S.vista!=='term'){e.preventDefault();lado(e.altKey?'sin-der':'sin-izq')}});
+document.addEventListener('keydown',e=>{if(e.ctrlKey&&!e.shiftKey&&e.key.toLowerCase()==='b'&&!document.querySelector('dialog[open]')&&S.vista!=='term'&&!e.target.closest?.('.xh')){e.preventDefault();lado(e.altKey?'sin-der':'sin-izq')}});
 $('tira-der').innerHTML=[['Uso','z-uso','M2 5h12M2 11h7'],['Contexto','z-ctx','M1.500 12l4-6 3 3 5.500-6'],['Sesiones con agentes','z-ag','M8 2.500a2 2 0 100 4 2 2 0 000-4zM3.500 9.500a2 2 0 100 4 2 2 0 000-4zM12.500 9.500a2 2 0 100 4 2 2 0 000-4zM7 6.500l-2.500 3M9 6.500l2.500 3'],['Segundo plano','z-bg','M2 4l4 4-4 4M8 12h6'],['Entorno','entorno','M1.500 4V13h13V5.500H8L6.500 3.500h-5z']].map(([n,z,d])=>icono(n,d,`data-ir="${z}"`)).join('');
 const exs=v=>{if(v===$('extras').hidden)suena(v?'abre':'cierra');$('extras').hidden=!v;$('b-extras').setAttribute('aria-expanded',v);if(v){aj(false);$('extras').querySelector('button').focus()}};
 $('b-extras').onclick=()=>exs($('extras').hidden);
@@ -1337,7 +1343,7 @@ $('f-op').oninput=e=>{S.ex.op=+e.target.value;extras()};
 $('f-arch').onchange=e=>{const a=e.target.files[0];if(!a)return;if(miaURL)URL.revokeObjectURL(miaURL);miaURL=URL.createObjectURL(a);S.ex.fondo='mia';e.target.value='';extras()};
 $('c-x').onclick=()=>$('cambios').close();
 $('c-lista').onclick=e=>{const b=e.target.closest('button');if(b){ci2=+b.dataset.i;pintaCambios();$('c-lista').querySelector('[aria-pressed=true]').focus()}};
-$('c-ver').onclick=e=>{if(e.target.id!=='c-des')return;const l=CAMB[cs],des=!l[ci2].des,g=juntos(l,ci2,!des);g.forEach(i=>l[i].des=des);if(de(cs))agrega(cs,nota(`${des?'Deshiciste':'Rehiciste'} ${g.size===1?'los cambios de "'+l[ci2].t+'"':g.size+' mensajes'}.`));pintaCambios();$('c-des').focus()};
+$('c-ver').onclick=async e=>{if(e.target.id!=='c-des')return;const l=CAMB[cs],des=!l[ci2].des,g=juntos(l,ci2,!des);if(REAL.deshacer&&!await REAL.deshacer(cs,[...g].flatMap(i=>l[i].k),!des))return;g.forEach(i=>l[i].des=des);if(de(cs))agrega(cs,nota(`${des?'Deshiciste':'Rehiciste'} ${g.size===1?'los cambios de "'+l[ci2].t+'"':g.size+' mensajes'}.`));pintaCambios();$('c-des').focus()};
 const aj=v=>{if(v)exs(false);if(v===$('ajustes').hidden)suena(v?'abre':'cierra');$('ajustes').hidden=!v;$('b-ajustes').setAttribute('aria-expanded',v)};
 $('b-ajustes').onclick=()=>aj($('ajustes').hidden);
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('#ajustes,#b-ajustes'))aj(false)});
@@ -1710,9 +1716,14 @@ $('de-x').onclick=()=>$('detalle').close();
 setInterval(late,150);
 
 /* Dónde suena cada cosa */
-$('t-in').addEventListener('keydown',e=>{if(!e.ctrlKey&&!e.metaKey&&(e.key.length===1||['Backspace','Enter'].includes(e.key)||e.key==='Tab'&&!e.shiftKey))suena('tecla',e.key)});
-$('t-in').addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&!e.altKey&&e.key.toLowerCase()==='z')suena('tecla','Deshacer')});
-$('t-in').addEventListener('paste',()=>suena('tecla','Pegar'));
+/* Suena en cualquier lugar donde se escriba: terminal, sesiones, buscador y diálogos. En la ventana y antes que nadie, porque xterm detiene el evento */
+const seEscribe=e=>!quitaCarga&&e.target.matches?.('textarea,input:not([type]),input:is([type=text],[type=search])')&&!e.target.readOnly;
+addEventListener('keydown',e=>{
+  if(!seEscribe(e))return;const c=(e.ctrlKey||e.metaKey)&&!e.altKey,alt=e.altKey&&!e.getModifierState('AltGraph');
+  if(c){if(!e.shiftKey&&e.key.toLowerCase()==='z')suena('tecla','Deshacer');return}
+  if(!alt&&(e.key.length===1||['Backspace','Delete','Enter','Dead'].includes(e.key)||e.key==='Tab'&&!e.shiftKey&&e.target.matches('#t-in,.xterm-helper-textarea')))suena('tecla',{Delete:'Backspace',Dead:'a'}[e.key]||e.key)
+},true);
+addEventListener('paste',e=>{if(seEscribe(e))suena('tecla','Pegar')},true);
 document.addEventListener('click',e=>{if(e.target.closest('button,summary,select,label')&&!e.target.closest('[data-te],[data-so=tecla]'))suena('click')});
 let muestra=[];
 function muestraTeclas(){muestra.forEach(clearTimeout);let u=0;muestra=[...'claude',' ','a','Tab','Deshacer','Pegar','Enter'].map((k,i)=>{u+=i>7?430:110+Math.random()*45;return setTimeout(()=>suena('tecla',k,1),u)})}
@@ -1736,8 +1747,14 @@ document.addEventListener('pointermove',mira,{passive:true});
 /* En la app de escritorio no hay sesiones de ejemplo: la terminal es real (carpeta app/) */
 async function enApp(){
   document.head.insertAdjacentHTML('beforeend','<link rel="stylesheet" href="node_modules/@xterm/xterm/css/xterm.css"><link rel="stylesheet" href="app/app.css">');
-  S.vista='term';aplicar();extras();ver('term');carga({ms:1150});window.MTUI={S,suena,carga};
-  for(const u of ['node_modules/@xterm/xterm/lib/xterm.js','node_modules/@xterm/addon-fit/lib/addon-fit.js','node_modules/@xterm/addon-web-links/lib/addon-web-links.js','app/app.js'])
+  for(const o of [CARPETAS,GIT,CAMB,ENTORNO,abre])Object.keys(o).forEach(k=>delete o[k]);
+  for(const l of [ses,AG,FONDO,SKILLS,USO])l.length=0;
+  Object.assign(S,{vista:'term',ab:[],act:null,claude:false});
+  document.querySelectorAll('.tar').forEach(d=>d.open=!!S.tar[d.id]);S.lados.forEach(c=>$('cuerpo').classList.add(c));
+  if(innerWidth<=1120)$('cuerpo').classList.add('sin-der');if(innerWidth<=820)$('cuerpo').classList.add('sin-izq');
+  window.MTUI={S,REAL,ses,CARPETAS,GIT,CAMB,AG,FONDO,SKILLS,USO,ACT,SIM,AMP,abre,esc,de,ctx,hora,color,icono,tu,dice,nota,usa,cuenta,difHTML,cambiaHTML,fluido,vistas,deGrafo,hebra,hazCapa,late,acomoda,marcar,lateral,contexto,arbol,agentes,estado,agrega,recorta,abrir,ver,git,lado,aviso,paneles,uso,skills,cambios,grafo,suena,carga,hace,guardar,gira(){paso++;gira()}};
+  aplicar();extras();botones();ver('term');carga({ms:1150});
+  for(const u of ['node_modules/@xterm/xterm/lib/xterm.js','node_modules/@xterm/addon-fit/lib/addon-fit.js','node_modules/@xterm/addon-web-links/lib/addon-web-links.js','node_modules/@xterm/addon-webgl/lib/addon-webgl.js','app/app.js','app/chat.js','app/claude.js'])
     await new Promise((ok,mal)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=mal;document.body.append(s)});
 }
 function inicia(d){

@@ -1,15 +1,19 @@
-# MiTerminal
+# Terminal-s
 
 Una terminal de escritorio pensada para trabajar con agentes de IA: varias sesiones a la vez, cada una en su panel, con el uso, el contexto y los cambios de Git a la vista. Limpia, con un toque cyberpunk.
 
-![MiTerminal con varias sesiones abiertas](docs/captura.jpg)
+![Terminal-s con varias sesiones abiertas](docs/captura.jpg)
 
 ## Estado
 
 El proyecto tiene dos partes:
 
-- **App de Windows (0.2):** una terminal real. Abre PowerShell en pestañas y ejecuta cualquier comando, incluido `claude`, con los temas, la letra, los fondos y los sonidos de MiTerminal.
-- **Maqueta interactiva:** la vista de trabajo completa, con paneles, tablero, Git y grafo. Se abre en el navegador con **datos de ejemplo** y todavía no está conectada a la app.
+- **App de Windows (1.0 beta):** una terminal real con PowerShell en pestañas. Al escribir `claude` se abre la vista de trabajo, con sesiones reales de Claude Code en paneles.
+- **Maqueta interactiva:** la misma interfaz en el navegador, con datos de ejemplo. Sirve para probar el diseño sin instalar nada.
+
+![El chat de una sesión de Claude Code](docs/chat.jpg)
+
+![Dos sesiones en el grafo de la app](docs/app.jpg)
 
 ### Agentes de IA
 
@@ -17,47 +21,81 @@ Por ahora la interfaz solo está adaptada a **Claude Code**. Faltan los demás a
 
 | Agente | Estado |
 |---|---|
-| Claude Code | Funciona dentro de la terminal; falta conectar la vista de paneles |
+| Claude Code | Funciona, con sesiones y datos reales |
 | Codex | Siguiente en la lista |
 | Otros | Por definir |
 
-## Qué incluye la maqueta
+## Qué incluye
 
 - **Terminal:** es la vista inicial. Al escribir `claude` se abre la vista de trabajo.
 - **Sesiones en paneles:** agrupadas por carpeta, con su estado (trabajando, lista o esperando permiso).
-- **Tablero lateral:** uso, contexto, agentes, procesos en segundo plano y skills. Las barras se ocultan.
+- **Chat propio:** la conversación con Claude Code dibujada con el estilo de la app, con sus cambios, comandos y permisos. Un botón en cada panel muestra la consola original.
+- **Tablero lateral:** uso de la cuenta, contexto, agentes, procesos en segundo plano y entorno. Las barras se ocultan.
 - **Árbol de Git** con el detalle de cada commit.
-- **Cambios por mensaje:** qué modificó cada mensaje, con opción de deshacerlo.
+- **Cambios por mensaje:** qué modificó cada mensaje, con opción de deshacerlo. Si el archivo cambió después, no lo toca; antes de escribir guarda una copia.
 - **Visualización en grafo** (experimental): qué sesión está editando qué carpeta.
 - **Avisos** cuando una sesión termina, espera permiso o va a editar el mismo archivo que otra.
 - **Personalización:** cinco temas (Night, Storm, Light, Modern y Dracula), letra, tamaño, fondo y animaciones.
-- **Sonidos opcionales:** varios estilos de tecleo, interfaz y volumen. Todo se puede apagar.
+- **Sonidos opcionales:** varios estilos de tecleo, que suenan en la terminal, las sesiones y donde escribas, además de interfaz y volumen. Todo se puede apagar.
 
-## Usar la app en Windows
+## Descargar e instalar en Windows
 
-Necesitas [Node.js](https://nodejs.org). Dentro de la carpeta del proyecto:
+Necesitas [Git](https://git-scm.com/downloads/win) y [Node.js](https://nodejs.org) 22 o más reciente. Abre PowerShell y ejecuta, línea por línea:
 
 ```powershell
+cd C:\
+git clone https://github.com/TheCuri/styles-Terminal
+cd styles-Terminal
 npm install
-npm start
+npm run acceso
 ```
 
-Para crear el ejecutable, que queda en `dist/win-unpacked/MiTerminal.exe`:
+El último comando crea en tu escritorio el acceso directo `Terminal-s`, con su icono. Ábrelo con doble clic. Para tenerla a la mano, haz clic derecho en su icono de la barra de tareas y ánclala. No muevas ni borres la carpeta: el acceso directo la usa.
+
+Para abrirla sin acceso directo, usa `npm start`. Para actualizarla, ciérrala y ejecuta dentro de la carpeta:
+
+```powershell
+git pull
+npm install
+```
+
+Si PowerShell dice que la ejecución de scripts está deshabilitada, escribe `npm.cmd` en lugar de `npm`.
+
+### Crear el ejecutable
 
 ```powershell
 npm run app
 ```
 
-También existe `npm run instalador`, pero la app todavía no está firmada: con el Control inteligente de aplicaciones de Windows 11 activo, ese instalador se bloquea.
+Queda en `dist\win-unpacked\Terminal-s.exe`. Con `npm run instalador` se crea el instalador. Todavía no están firmados: con el Control inteligente de aplicaciones de Windows 11 activo pueden quedar bloqueados. En ese caso usa el acceso directo de `npm run acceso`, que abre la app con el Electron que instala npm.
+
+### Atajos
 
 | Atajo | Qué hace |
 |---|---|
 | Ctrl + Shift + T | Nueva terminal en la misma carpeta |
 | Ctrl + Shift + W | Cerrar la terminal |
-| Ctrl + Tab | Cambiar de terminal |
+| Ctrl + Shift + N | Nueva sesión de Claude (dentro de una sesión) |
+| Ctrl + Shift + B | Mostrar u ocultar la barra de sesiones (dentro de una sesión) |
+| Shift + Enter | Salto de línea sin enviar (dentro de una sesión) |
+| Shift + Tab | Cambiar el modo de permisos (dentro de una sesión) |
+| Esc | Interrumpir a Claude o rechazar un permiso (dentro de una sesión) |
+| Alt + F4 | Cerrar la app |
+| Ctrl + Tab | Cambiar de terminal o de sesión |
 | Ctrl + C | Copiar si hay texto seleccionado; si no, detener el comando |
 | Ctrl + V o clic derecho | Pegar |
 | Ctrl + clic en un enlace | Abrirlo en el navegador |
+
+### Cómo funciona con Claude Code
+
+Necesitas [Claude Code](https://code.claude.com) instalado y con tu sesión iniciada. Terminal-s lo ejecuta tal cual: los permisos y la confianza en cada carpeta los sigue preguntando él.
+
+- `claude`, `claude --continue` o `claude --model haiku` abren un panel. Comandos como `claude --version`, `claude mcp` o `claude -p` se quedan en la terminal.
+- El chat lee, sin modificarla, la conversación que Claude Code guarda en tu equipo. Ese formato es interno: si una actualización lo cambia, la consola del panel sigue funcionando.
+- Lo que solo existe en la consola, como `/model`, se abre ahí y al terminar vuelve al chat.
+- La X de un panel solo lo oculta. Para terminar la sesión escribe `/exit`.
+- El estado, el contexto y el uso llegan por los hooks y la barra de estado de Claude Code, a un servidor que solo escucha en tu equipo. No se modifica tu configuración: los ajustes duran lo que dura la sesión. Si usas una barra de estado propia, no se ve dentro de Terminal-s.
+- "Copia aislada" usa los worktrees de Git: cada sesión trabaja en su propia rama.
 
 ## Ver la maqueta
 
@@ -67,7 +105,7 @@ Abre `index.html` en el navegador. Escribe `claude` y presiona Enter; con `ayuda
 
 ```text
 index.html     La interfaz: HTML, CSS y JavaScript
-app/           La app de escritorio: ventana, terminales reales e icono
+app/           La app de escritorio: ventana, terminales, sesiones de Claude e icono
 fuentes/       Letra Meslo y su licencia
 sonidos/       Audios opcionales (no se incluyen)
 docs/          Imágenes de este README
@@ -78,8 +116,10 @@ El estilo de tecleo "Grabado" usa audios personales que no se suben. Sin ellos, 
 ## Lo que sigue
 
 - [x] App de escritorio con una terminal real (Electron, xterm.js y node-pty)
-- [ ] Llevar los paneles de la maqueta a la app
-- [ ] Conectar las sesiones, el uso y el contexto reales de Claude Code
+- [x] Paneles de la maqueta en la app
+- [x] Sesiones, uso y contexto reales de Claude Code
+- [x] Chat con el estilo de la maqueta y acceso directo con icono
+- [ ] Descarga lista para instalar, con firma
 - [ ] Adaptarla a Codex
 - [ ] Adaptarla a otros agentes de IA
 
