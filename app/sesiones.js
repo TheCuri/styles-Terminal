@@ -66,7 +66,8 @@ function que(v, i) {
 }
 function gancho(v, j) {
   const e = j.hook_event_name, i = j.tool_input || {}, r = j.tool_response || {};
-  const o = { e, modo: j.permission_mode, agente: j.agent_id, tipo: j.agent_type };
+  const o = { e, modo: j.permission_mode, agente: j.agent_id, tipo: j.agent_type, uso: j.tool_use_id, mod: typeof j.model === 'string' ? j.model : j.model?.id || '' }, f = i.file_path || i.notebook_path;
+  if (f) o.f = sitio(v.ruta, String(f)).ruta.replace(/\\/g, '/');
   if (j.tool_name) {
     Object.assign(o, { h: nombre(j.tool_name), que: que(v, i), por: corta(uno(i.description), 300), modelo: i.model, ed: edicion(v, j, e === 'PostToolUse') });
     if (i.run_in_background) o.fondo = String(r.backgroundTaskId || r.task_id || r.shell_id || j.tool_use_id || '');

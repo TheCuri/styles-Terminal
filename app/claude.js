@@ -139,8 +139,8 @@
     s.x.onData(d => { if (s.fin !== undefined) { if (d === '\r') quita(s); } else if (s.pid) MT.escribe(s.pid, d); });
     const r = await MT.sesion({ ruta, args, cols: s.x.cols, rows: s.x.rows });
     if (!r) { s.fin = 1; C.aConsola(s); s.x.write('No se pudo abrir esa carpeta. Presiona Enter para cerrar este panel.'); return s; }
-    s.pid = r.id;
-    A.conecta(r.id, {}, { dato: d => s.x.write(d), barra: b => barra(s, b), charla: c => C.llega(s, c), gancho: g => gancho(s, g),
+    s.pid = r.id; s.npid = r.pid;
+    A.conecta(r.id, {}, { dato: d => s.x.write(d), barra: b => barra(s, b), charla: c => C.llega(s, c), gancho: g => { gancho(s, g); if (ses.includes(s)) window.MTRED?.gancho(s, g); },
       fin: c => { if (!c) return quita(s); s.fin = c; C.aConsola(s); if (s.e !== 'libre') U.estado(id, 'libre'); s.x.write(`\r\n\x1b[33mClaude Code se cerró con un aviso (${c}). Presiona Enter para cerrar este panel.\x1b[0m`); } });
     s.ajusta(); return s;
   }
@@ -190,13 +190,13 @@
   function barra(s, b) {
     if (!ses.includes(s)) return;
     if (b.h5 || b.d7) { lim = { h5: b.h5 || lim.h5, d7: b.d7 || lim.d7 }; localStorage.setItem('miterminal-uso', JSON.stringify(lim)); REAL.uso(); }
-    if (s.ses && b.ses !== s.ses) { s.ev = [[hora(), 'Conversación nueva', 0]]; S.ev = null; }
+    if (s.ses && b.ses !== s.ses) { s.ev = [[hora(), 'Conversación nueva', 0]]; S.ev = null; s.vive = 0; window.MTRED?.olvida(s); }
     if (!s.ses) setTimeout(() => C.lista(s), 250);
     const n0 = s.n; if (b.nombre) s.n = b.nombre;
     Object.assign(s, { ses: b.ses, m: b.modelo || s.m, esf: b.esfuerzo, ver: b.version, usd: b.usd, cwd: b.cwd });
     if (b.rama) s.rama = b.rama;
     let c = false;
-    if (b.pct !== null) { const u = s.ev[s.ev.length - 1]; if (s.comp && b.pct < u[2]) { s.ev.push([hora(), 'Se comprimió la conversación', b.pct, 'c']); s.comp = false; c = true; } else if (u[2] !== b.pct) { u[2] = b.pct; c = true; } }
+    if (b.pct !== null) { const u = s.ev[s.ev.length - 1]; if (s.comp && b.pct < u[2]) { s.ev.push([hora(), 'Se comprimió la conversación', b.pct, 'c']); s.comp = false; c = true; window.MTRED?.olvida(s); } else if (u[2] !== b.pct) { u[2] = b.pct; c = true; } }
     U.lateral(); if (n0 !== s.n) titulos();
     if (s.id === S.act) { REAL.entorno(); if (c) U.contexto(); }
   }
@@ -242,7 +242,7 @@
         if (/Bash|PowerShell/.test(g.h) || ed) leeGit(s.f);
         pon(s, 'ocupada'); break;
       }
-      case 'SubagentStart': { const i = COLA.findIndex(c => c.s === s.id), c = i < 0 ? {} : COLA.splice(i, 1)[0]; for (let j = AG.length; j--;) if (AG[j].s === s.id && AG[j].fin && AG.filter(x => x.s === s.id).length > 7) AG.splice(j, 1); AG.push({ id: g.agente, n: corta(c.n || g.tipo || 'Agente', 48), s: s.id, m: c.m || g.tipo || '', t: 0, p: ['Empezando'] }); U.agentes(); break; }
+      case 'SubagentStart': { const i = COLA.findIndex(c => c.s === s.id), c = i < 0 ? {} : COLA.splice(i, 1)[0]; for (let j = AG.length; j--;) if (AG[j].s === s.id && AG[j].fin && AG.filter(x => x.s === s.id).length > 7) AG.splice(j, 1); AG.push({ id: g.agente, n: corta(c.n || g.tipo || 'Agente', 48), s: s.id, m: c.m || g.tipo || '', mod: c.m || g.mod || '', t: 0, p: ['Empezando'] }); U.agentes(); break; }
       case 'SubagentStop': if (a) { a.fin = 'Terminó'; U.agentes(); } break;
       case 'PreCompact': s.comp = true; break;
       case 'Stop': case 'StopFailure': case 'Interrupt':

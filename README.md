@@ -8,12 +8,14 @@ Una terminal de escritorio pensada para trabajar con agentes de IA: varias sesio
 
 El proyecto tiene dos partes:
 
-- **App de Windows (1.0 beta):** una terminal real con PowerShell en pestañas. Al escribir `claude` se abre la vista de trabajo, con sesiones reales de Claude Code en paneles.
+- **App de Windows (1.2 beta):** una terminal real con PowerShell en pestañas. Al escribir `claude` se abre la vista de trabajo, con sesiones reales de Claude Code en paneles.
 - **Maqueta interactiva:** la misma interfaz en el navegador, con datos de ejemplo. Sirve para probar el diseño sin instalar nada.
 
 ![El chat de una sesión de Claude Code](docs/chat.jpg)
 
 ![Dos sesiones en el grafo de la app](docs/app.jpg)
+
+![La vista 3D de un proyecto](docs/red-3d.jpg)
 
 ### Agentes de IA
 
@@ -34,6 +36,7 @@ Por ahora la interfaz solo está adaptada a **Claude Code**. Faltan los demás a
 - **Árbol de Git** con el detalle de cada commit.
 - **Cambios por mensaje:** qué modificó cada mensaje, con opción de deshacerlo. Si el archivo cambió después, no lo toca; antes de escribir guarda una copia.
 - **Visualización en grafo** (experimental): qué sesión está editando qué carpeta.
+- **Vista 3D del proyecto:** las carpetas y archivos reales alrededor de Clawd, con lo que cada sesión y subagente lee, edita o ejecuta en ese momento. Se enciende mientras la caché de la conversación sigue activa (tiempo aproximado).
 - **Avisos** cuando una sesión termina, espera permiso o va a editar el mismo archivo que otra.
 - **Personalización:** cinco temas (Night, Storm, Light, Modern y Dracula), letra, tamaño, fondo y animaciones.
 - **Sonidos opcionales:** varios estilos de tecleo, que suenan en la terminal, las sesiones y donde escribas, además de interfaz y volumen. Todo se puede apagar.
@@ -86,6 +89,23 @@ Queda en `dist\win-unpacked\Terminal-s.exe`. Con `npm run instalador` se crea el
 | Ctrl + V o clic derecho | Pegar |
 | Ctrl + clic en un enlace | Abrirlo en el navegador |
 
+### Vista 3D
+
+Abre una carpeta con **Visualización en grafo** y presiona **Ver en 3D**.
+
+| Control | Qué hace |
+|---|---|
+| Clic | Abrir una carpeta, archivo o skill |
+| Arrastrar con clic izquierdo | Girar la cámara |
+| Arrastrar con clic derecho | Mover una carpeta de lugar en la vista (no en el disco) |
+| Arrastrar con el botón central | Desplazar la cámara |
+| F | Entrar o salir del modo explorar |
+| W A S D, Espacio, C, Shift | Moverse, subir, bajar e ir rápido (modo explorar) |
+| E | Abrir lo que apuntas (modo explorar) |
+| Esc | Cerrar la ficha, el modo explorar o la vista |
+
+Los archivos que pueden tener claves, como `.env`, aparecen sin mostrar su contenido. En un proyecto grande se dibujan las carpetas principales; el resto se ve en la ficha de cada una o aparece cuando Claude lo usa.
+
 ### Cómo funciona con Claude Code
 
 Necesitas [Claude Code](https://code.claude.com) instalado y con tu sesión iniciada. Terminal-s lo ejecuta tal cual: los permisos y la confianza en cada carpeta los sigue preguntando él.
@@ -110,6 +130,8 @@ fuentes/       Letra Meslo y su licencia
 sonidos/       Audios opcionales (no se incluyen)
 docs/          Imágenes de este README
 ```
+
+La vista 3D usa [Three.js](https://threejs.org) (MIT) e íconos de [vscode-icons](https://github.com/vscode-icons/vscode-icons) (CC BY-SA 4.0). Detalles en [app/red/CREDITOS.md](app/red/CREDITOS.md).
 
 El estilo de tecleo "Grabado" usa audios personales que no se suben. Sin ellos, simplemente no aparece en la lista.
 

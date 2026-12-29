@@ -1052,7 +1052,7 @@ function aviso(o){
   $('avisos').append(d);while($('avisos').children.length>3)$('avisos').firstChild.remove();
   if(!o.choca)setTimeout(()=>{if(!d.matches(':hover,:focus-within'))d.remove()},9000);
 }
-function avisa(id){if(!S.ex.avisos)return;const s=de(id),p=s.e==='espera';REAL.avisa?.(s,p);aviso({led:p?'espera':'ok',t:s.n,x:p?'Espera tu permiso para continuar.':'Terminó y está lista para tu siguiente mensaje.',b:[['Ir a la sesión',()=>{S.claude=true;abrir(id);ver('claude');$('in-'+id)?.focus()}]]})}
+function avisa(id){if(!S.ex.avisos)return;const s=de(id),p=s.e==='espera';REAL.avisa?.(s,p);if(window.RED3D?.abierta&&s.f===S.graf)return;aviso({led:p?'espera':'ok',t:s.n,x:p?'Espera tu permiso para continuar.':'Terminó y está lista para tu siguiente mensaje.',b:[['Ir a la sesión',()=>{S.claude=true;abrir(id);ver('claude');$('in-'+id)?.focus()}]]})}
 function choque(a,b,arch){
   if(!S.ex.choque||!a||!b)return;suena('aviso');
   aviso({led:'espera',choca:true,t:'Dos agentes, un archivo',x:`"${b.n}" quiere editar ${arch}, y "${a.n}" todavía lo está cambiando.`,b:[
@@ -1584,6 +1584,7 @@ function coloca(){
     Object.assign($('gr-vacio').style,{left:nx+'px',top:CH/2-30+'px',width:nw+'px'});
     $('gr-sal').style.left=nx+(nw-$('gr-sal').offsetWidth)/(forma==='doble'?2:1)+'px';
   }
+  REAL.alColocar?.(forma);
   capa.style.height=CH+'px';$('gr-vacio').style.opacity=ns.length?0:1;anchoAnt=W;
 }
 new ResizeObserver(()=>{coloca();mueve()}).observe($('paneles'));
@@ -1606,7 +1607,7 @@ function trabaja(s,t){
 }
 function cuenta(d){const m=d.filter(x=>x[0]==='+').length,q=d.length-m,w=(n,a)=>n+(n===1?' línea '+a:' líneas '+a+'s');return [m&&w(m,'agregada'),q&&(m?q+(q===1?' quitada':' quitadas'):w(q,'quitada'))].filter(Boolean).join(', ')}
 function late(){
-  if(S.vista==='term')return;
+  if(S.vista==='term'||window.RED3D?.abierta)return;
   const t=Date.now();
   ses.forEach(s=>{if(s.e==='ocupada'&&(S.graf===s.f||s.corta))trabaja(s,t);
     if(!S.graf)return;
@@ -1754,7 +1755,7 @@ async function enApp(){
   if(innerWidth<=1120)$('cuerpo').classList.add('sin-der');if(innerWidth<=820)$('cuerpo').classList.add('sin-izq');
   window.MTUI={S,REAL,ses,CARPETAS,GIT,CAMB,AG,FONDO,SKILLS,USO,ACT,SIM,AMP,abre,esc,de,ctx,hora,color,icono,tu,dice,nota,usa,cuenta,difHTML,cambiaHTML,fluido,vistas,deGrafo,hebra,hazCapa,late,acomoda,marcar,lateral,contexto,arbol,agentes,estado,agrega,recorta,abrir,ver,git,lado,aviso,paneles,uso,skills,cambios,grafo,suena,carga,hace,guardar,gira(){paso++;gira()}};
   aplicar();extras();botones();ver('term');carga({ms:1150});
-  for(const u of ['node_modules/@xterm/xterm/lib/xterm.js','node_modules/@xterm/addon-fit/lib/addon-fit.js','node_modules/@xterm/addon-web-links/lib/addon-web-links.js','node_modules/@xterm/addon-webgl/lib/addon-webgl.js','app/app.js','app/chat.js','app/claude.js'])
+  for(const u of ['node_modules/@xterm/xterm/lib/xterm.js','node_modules/@xterm/addon-fit/lib/addon-fit.js','node_modules/@xterm/addon-web-links/lib/addon-web-links.js','node_modules/@xterm/addon-webgl/lib/addon-webgl.js','app/app.js','app/chat.js','app/red.js','app/claude.js'])
     await new Promise((ok,mal)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=mal;document.body.append(s)});
 }
 function inicia(d){

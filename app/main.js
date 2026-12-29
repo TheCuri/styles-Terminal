@@ -3,7 +3,7 @@ const { app, BrowserWindow, ipcMain, shell, clipboard, session, dialog, Notifica
 const path = require('path'), fs = require('fs'), os = require('os'), crypto = require('crypto');
 const { Worker } = require('worker_threads');
 const pty = require('node-pty');
-const lecturas = require('./lecturas'), cambios = require('./cambios'), sesiones = require('./sesiones');
+const lecturas = require('./lecturas'), cambios = require('./cambios'), mapa = require('./mapa'), sesiones = require('./sesiones');
 
 const NOMBRE = 'Terminal-s'; app.setName(NOMBRE);
 /* Los ajustes siguen en la carpeta de siempre: si dependiera del nombre, al cambiarlo se perderían. MT_DATOS es solo para pruebas */
@@ -107,9 +107,13 @@ atiende('sesion', async ({ ruta, args = [], cols, rows } = {}) => {
   await servidor;
   const v = sesiones.prepara(ruta), a = args.includes('--settings') ? args : ['--settings', v.ajustes, ...args];
   v.id = lanza(['-NoLogo', '-NoProfile', '-Command', CLAUDE], ruta, cols, rows, { ...entorno(), MT_ARGS: JSON.stringify(a) }, () => sesiones.termina(v));
-  return { id: v.id };
+  return { id: v.id, pid: terminales.get(v.id)?.pid || 0 };
 });
 atiende('git', r => esCarpeta(r) ? lecturas.arbol(r) : null);
+atiende('mapa', r => esCarpeta(r) ? mapa.mapa(r) : null);
+atiende('lineas', (r, l) => esCarpeta(r) ? mapa.lineas(r, l) : {});
+atiende('archivo', (r, f) => esCarpeta(r) ? mapa.archivo(r, f) : null);
+atiende('editor', (r, f) => esCarpeta(r) ? mapa.editor(r, f, entorno(), x => shell.openPath(x)) : '');
 atiende('skills', r => lecturas.skills(esCarpeta(r) ? r : ''));
 atiende('entorno', r => esCarpeta(r) ? lecturas.entorno(r) : null);
 atiende('deshace', (claves, rehacer) => Array.isArray(claves) ? cambios.aplica(claves, !!rehacer, { respaldo: path.join(app.getPath('userData'), 'respaldos'), papelera: f => shell.trashItem(f) }) : null);
@@ -131,6 +135,6 @@ oye('enlace', u => { try { if (['https:', 'http:'].includes(new URL(u).protocol)
 atiende('pega', () => clipboard.readText());
 
 let servidor;
-app.whenReady().then(() => { servidor = sesiones.escucha(app.getPath('userData'), (id, canal, o) => manda(canal, id, o)); session.defaultSession.setPermissionRequestHandler((_w, _p, ok) => ok(false)); crea(); });
+app.whenReady().then(() => { servidor = sesiones.escucha(app.getPath('userData'), (id, canal, o) => manda(canal, id, o)); session.defaultSession.setPermissionRequestHandler((w, p, ok) => ok(p === 'pointerLock' && w === win?.webContents)); crea(); });
 app.on('second-instance', () => { if (win && !saliendo) { if (win.isMinimized()) win.restore(); win.focus(); } });
 app.on('window-all-closed', () => app.quit());

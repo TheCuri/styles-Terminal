@@ -152,5 +152,5 @@
     const a = e.target.closest('[data-url]'); if (a) { e.stopImmediatePropagation(); return MT.enlace(a.dataset.url); }
     const k = e.target.closest('[data-copia]'); if (k) { e.stopImmediatePropagation(); MT.copia(k.parentNode.querySelector('pre').textContent); k.textContent = 'Copiado'; setTimeout(() => k.textContent = 'Copiar', 1500); }
   }, true);
-  window.MTCHAT = { arma, llega, lista, pide, quitaPermiso, alChat, aConsola, rotulo, escribible, opciones, pantalla };
+  window.MTCHAT = { arma, envia, llega, lista, pide, quitaPermiso, alChat, aConsola, rotulo, escribible, opciones, pantalla };
 })();
